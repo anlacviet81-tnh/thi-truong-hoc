@@ -6,7 +6,7 @@
 <title>Thi trực tuyến</title>
 <!--
   TRANG NHÚNG NGOÀI cho mọi kỳ thi của nền tảng – đặt 1 lần lên GitHub Pages (hoặc bất kỳ máy chủ web tĩnh nào)
-  với tên thi.html, rồi dùng link:   https://<tài khoản>.github.io/<kho>/thi.html?k=<mã kỳ thi>   (thêm &thu=… cho link thi thử)
+  với tên t.html (và thi.html cho link cũ), rồi dùng link:   https://<tài khoản>.github.io/<kho>/t.html?<mã ngắn>   (thêm &thu=… cho link thi thử)
   Trang tự tải trang thi mới nhất từ máy chủ (không phải sửa lại khi nền tảng cập nhật), mọi dữ liệu vẫn ghi về máy chủ.
 -->
 <style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f1f5fb;color:#0f172a}.c{max-width:520px;margin:20vh auto;padding:20px;text-align:center}</style>
@@ -16,7 +16,9 @@
 <script>
 (function () {
   var GOC = 'https://thi-truong-hoc.nen-tang.workers.dev';
-  var k = (new URLSearchParams(location.search).get('k') || '').replace(/[^\w-]/g, '');
+  // t.html?ntm12 (mã ngắn) | t.html?ntm12&thu=… | thi.html?k=<slug hoặc mã ngắn>
+  var q = new URLSearchParams(location.search), dau = location.search.slice(1).split('&')[0];
+  var k = (q.get('k') || (dau.indexOf('=') < 0 ? decodeURIComponent(dau) : '')).replace(/[^\w-]/g, '');
   var tb = document.getElementById('tb');
   if (!k) { tb.textContent = 'Link thi thiếu mã kỳ thi (?k=…). Vui lòng lấy lại link từ đơn vị tổ chức.'; return; }
   var lan = 0;

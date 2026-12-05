@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thi trực tuyến</title>
+<!--
+  TRANG NHÚNG NGOÀI cho mọi kỳ thi của nền tảng – đặt 1 lần lên GitHub Pages (hoặc bất kỳ máy chủ web tĩnh nào)
+  với tên t.html (và thi.html cho link cũ), rồi dùng link:   https://<tài khoản>.github.io/<kho>/t.html?<mã ngắn>   (thêm &thu=… cho link thi thử)
+  Trang tự tải trang thi mới nhất từ máy chủ (không phải sửa lại khi nền tảng cập nhật), mọi dữ liệu vẫn ghi về máy chủ.
+-->
+<style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f1f5fb;color:#0f172a}.c{max-width:520px;margin:20vh auto;padding:20px;text-align:center}</style>
+</head>
+<body>
+<div class="c" id="tb">Đang tải cuộc thi…</div>
+<script>
+(function () {
+  var GOC = 'https://thi-truong-hoc.nen-tang.workers.dev';
+  // t.html?ntm12 (mã ngắn) | t.html?ntm12&thu=… | thi.html?k=<slug hoặc mã ngắn>
+  var q = new URLSearchParams(location.search), dau = location.search.slice(1).split('&')[0];
+  var k = (q.get('k') || (dau.indexOf('=') < 0 ? decodeURIComponent(dau) : '')).replace(/[^\w-]/g, '');
+  var tb = document.getElementById('tb');
+  if (!k) { tb.textContent = 'Link thi thiếu mã kỳ thi (?k=…). Vui lòng lấy lại link từ đơn vị tổ chức.'; return; }
+  var lan = 0;
+  (function tai() {
+    fetch(GOC + '/t/' + k, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (h) {
+      var dau = '<base href="' + GOC + '/"><script>window.THI_GOC=' + JSON.stringify(GOC) + ';window.THI_SLUG=' + JSON.stringify(k) + ';<\/script>';
+      h = h.replace(/<head[^>]*>/i, function (m) { return m + dau; });
+      document.open(); document.write(h); document.close();
+    }).catch(function () {
+      if (++lan <= 5) { tb.textContent = 'Mạng chậm, đang thử lại (lần ' + lan + ')…'; setTimeout(tai, 1500 * lan); }
+      else tb.textContent = 'Không tải được cuộc thi. Vui lòng kiểm tra mạng và tải lại trang.';
+    });
+  })();
+})();
+</script>
+</body>
+</html>
